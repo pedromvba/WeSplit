@@ -9,17 +9,20 @@ import SwiftUI
 
 struct ContentView: View {
     @State private var checkAmount = 0.0
-    @State private var numberOfPeople = 2
+    @State private var numberOfPeople = 0
     @State private var tipPercentage = 0.2
     @FocusState private var amountisFocused: Bool
     
     let tipPercentages = [0.0, 0.1, 0.15, 0.2, 0.25]
     
+    var grandTotal: Double {
+        checkAmount * (1 + tipPercentage)
+    }
+    
     var totalPerPerson: Double {
         // calculate the total per person
         let peopleCount = Double(numberOfPeople + 2)
-        let grandtotal = checkAmount * (1 + tipPercentage)
-        let amountPerPerson = grandtotal / peopleCount
+        let amountPerPerson = grandTotal / peopleCount
         
         return amountPerPerson
         
@@ -56,8 +59,14 @@ struct ContentView: View {
                     .pickerStyle(.segmented)
                 }
                 
-// Display Result Section
-                Section("Total Per Person") {
+// Result Section
+                Section("Total Amount"){
+                    Text(grandTotal,
+                         format: .currency(code: Locale.current.currency?.identifier ?? "USD"))
+                }
+                
+// Amount Per Person Section
+                Section("Amount Per Person") {
                     Text(totalPerPerson,
                          format: .currency(code: Locale.current.currency?.identifier ?? "USD"))
                 }
