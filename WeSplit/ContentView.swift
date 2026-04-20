@@ -8,14 +8,69 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var checkAmount = 0.0
+    @State private var numberOfPeople = 2
+    @State private var tipPercentage = 0.2
+    @FocusState private var amountisFocused: Bool
+    
+    let tipPercentages = [0.0, 0.1, 0.15, 0.2, 0.25]
+    
+    var totalPerPerson: Double {
+        // calculate the total per person
+        let peopleCount = Double(numberOfPeople + 2)
+        let grandtotal = checkAmount * (1 + tipPercentage)
+        let amountPerPerson = grandtotal / peopleCount
+        
+        return amountPerPerson
+        
+    }
+    
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        NavigationStack {
+            Form {
+                
+// Insert Crew Data Section
+                Section("Insert the Check Details") {
+                    TextField(
+                        "Check Amount",
+                        value: $checkAmount,
+                        format: .currency(code: Locale.current.currency?.identifier ?? "USD"))
+                    .keyboardType(.decimalPad)
+                    .focused($amountisFocused)
+                    
+                    Picker("Number of People", selection: $numberOfPeople) {
+                        ForEach(2..<100) {
+                            Text("\($0) people")
+                        }
+                    }
+                    .pickerStyle(.navigationLink)
+                }
+                
+// Insert Tip Section
+                Section("How much do you want to tip?") {
+                    Picker("Picker Percentage", selection: $tipPercentage) {
+                        ForEach(tipPercentages, id: \.self) {
+                            Text($0, format: .percent)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                }
+                
+// Display Result Section
+                Section("Total Per Person") {
+                    Text(totalPerPerson,
+                         format: .currency(code: Locale.current.currency?.identifier ?? "USD"))
+                }
+            }
+            .navigationTitle("WeSplit")
+            .toolbar {
+                if amountisFocused {
+                    Button("Done") {
+                        amountisFocused = false
+                    }
+                }
+            }
         }
-        .padding()
     }
 }
 
